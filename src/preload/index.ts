@@ -1,12 +1,24 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import type {
+  Account,
+  AccountBalance,
+  AccountInput,
   AuditEntry,
   DashboardStats,
+  Department,
+  DepartmentDetail,
+  DepartmentInput,
+  DepartmentRole,
+  FinanceSummary,
   Member,
   MemberInput,
   MemberListFilters,
   MemberListResult,
   SessionUser,
+  Transaction,
+  TransactionFilters,
+  TransactionInput,
+  TransactionListResult,
   Unit,
   UnitInput,
   UnitNode
@@ -67,6 +79,30 @@ export const api = {
       unitId: number | null
     }) => invoke<UserSummary>('users:create', input),
     setActive: (id: number, active: boolean) => invoke<boolean>('users:setActive', id, active)
+  },
+  departments: {
+    list: (unitId?: number | null) => invoke<DepartmentDetail[]>('departments:list', unitId),
+    create: (input: DepartmentInput) => invoke<Department>('departments:create', input),
+    rename: (id: number, name: string) => invoke<Department>('departments:rename', id, name),
+    remove: (id: number) => invoke<boolean>('departments:delete', id),
+    assign: (departmentId: number, memberId: number, role: DepartmentRole) =>
+      invoke<boolean>('departments:assign', departmentId, memberId, role),
+    unassign: (departmentId: number, memberId: number) =>
+      invoke<boolean>('departments:unassign', departmentId, memberId)
+  },
+  finance: {
+    accounts: () => invoke<AccountBalance[]>('finance:accounts'),
+    createAccount: (input: AccountInput) => invoke<Account>('finance:createAccount', input),
+    setAccountActive: (id: number, active: boolean) =>
+      invoke<boolean>('finance:setAccountActive', id, active),
+    transactions: (filters: TransactionFilters) =>
+      invoke<TransactionListResult>('finance:transactions', filters),
+    createTransaction: (input: TransactionInput) =>
+      invoke<Transaction>('finance:createTransaction', input),
+    decide: (id: number, status: 'APROVADO' | 'REJEITADO') =>
+      invoke<Transaction>('finance:decide', id, status),
+    removeTransaction: (id: number) => invoke<boolean>('finance:deleteTransaction', id),
+    summary: (unitId?: number | null) => invoke<FinanceSummary>('finance:summary', unitId)
   },
   audit: {
     list: (limit?: number) => invoke<AuditEntry[]>('audit:list', limit)

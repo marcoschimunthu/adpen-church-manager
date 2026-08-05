@@ -15,6 +15,8 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/', label: 'Dashboard', icon: '▤', permission: 'members.read' },
   { to: '/unidades', label: 'Estrutura Organizacional', icon: '⛪', permission: 'units.read' },
   { to: '/membros', label: 'Membros', icon: '👥', permission: 'members.read' },
+  { to: '/departamentos', label: 'Departamentos', icon: '🎵', permission: 'departments.read' },
+  { to: '/tesouraria', label: 'Tesouraria e Finanças', icon: '💰', permission: 'finance.read' },
   { to: '/utilizadores', label: 'Utilizadores', icon: '🔑', permission: 'users.read' },
   { to: '/auditoria', label: 'Auditoria', icon: '🧾', permission: 'audit.read' }
 ]
