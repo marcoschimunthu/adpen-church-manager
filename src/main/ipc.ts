@@ -1,15 +1,22 @@
 import { ipcMain } from 'electron'
 import type { Database } from 'better-sqlite3'
 import type {
+  AccountInput,
+  DepartmentInput,
+  DepartmentRole,
   MemberInput,
   MemberListFilters,
   Permission,
   SessionUser,
+  TransactionFilters,
+  TransactionInput,
   UnitInput
 } from '../shared/types'
 import * as audit from './services/audit'
 import * as auth from './services/auth'
 import * as dashboard from './services/dashboard'
+import * as departments from './services/departments'
+import * as finance from './services/finance'
 import * as members from './services/members'
 import * as units from './services/units'
 import * as users from './services/users'
@@ -121,6 +128,91 @@ export function registerIpc(db: Database): void {
     users.setActive(db, id, active)
     audit.record(db, actor, active ? 'ACTIVAR' : 'DESACTIVAR', 'user', id)
     return true
+  })
+
+  handle('departments:list', (unitId?: number | null) => {
+    require('departments.read')
+    return departments.list(db, unitId)
+  })
+  handle('departments:create', (input: DepartmentInput) => {
+    const user = require('departments.write')
+    const department = departments.create(db, input)
+    audit.record(db, user, 'CRIAR', 'department', department.id, department.name)
+    return department
+  })
+  handle('departments:rename', (id: number, name: string) => {
+    const user = require('departments.write')
+    const department = departments.rename(db, id, name)
+    audit.record(db, user, 'ACTUALIZAR', 'department', id, department.name)
+    return department
+  })
+  handle('departments:delete', (id: number) => {
+    const user = require('departments.write')
+    departments.remove(db, id)
+    audit.record(db, user, 'REMOVER', 'department', id)
+    return true
+  })
+  handle('departments:assign', (departmentId: number, memberId: number, role: DepartmentRole) => {
+    const user = require('departments.write')
+    departments.assign(db, departmentId, memberId, role)
+    audit.record(db, user, 'NOMEAR', 'department', departmentId, `membro ${memberId} como ${role}`)
+    return true
+  })
+  handle('departments:unassign', (departmentId: number, memberId: number) => {
+    const user = require('departments.write')
+    departments.unassign(db, departmentId, memberId)
+    audit.record(db, user, 'EXONERAR', 'department', departmentId, `membro ${memberId}`)
+    return true
+  })
+
+  handle('finance:accounts', () => {
+    require('finance.read')
+    return finance.accounts(db)
+  })
+  handle('finance:createAccount', (input: AccountInput) => {
+    const user = require('finance.write')
+    const account = finance.createAccount(db, input)
+    audit.record(db, user, 'CRIAR', 'account', account.id, account.name)
+    return account
+  })
+  handle('finance:setAccountActive', (id: number, active: boolean) => {
+    const user = require('finance.write')
+    finance.setAccountActive(db, id, active)
+    audit.record(db, user, active ? 'ACTIVAR' : 'DESACTIVAR', 'account', id)
+    return true
+  })
+  handle('finance:transactions', (filters: TransactionFilters) => {
+    require('finance.read')
+    return finance.listTransactions(db, filters)
+  })
+  handle('finance:createTransaction', (input: TransactionInput) => {
+    const user = require('finance.write')
+    const transaction = finance.createTransaction(db, user, input)
+    audit.record(
+      db,
+      user,
+      'REGISTAR',
+      'transaction',
+      transaction.id,
+      `${transaction.kind} ${transaction.category} ${transaction.amountCents}`
+    )
+    return transaction
+  })
+  handle('finance:decide', (id: number, status: 'APROVADO' | 'REJEITADO') => {
+    const user = require('finance.approve')
+    const transaction = finance.decide(db, user, id, status)
+    audit.record(db, user, status, 'transaction', id)
+    return transaction
+  })
+  handle('finance:deleteTransaction', (id: number) => {
+    const user = require('finance.write')
+    finance.removeTransaction(db, id)
+    audit.record(db, user, 'REMOVER', 'transaction', id)
+    return true
+  })
+  handle('finance:summary', (unitId?: number | null) => {
+    require('finance.read')
+    return finance.summary(db, unitId)
   })
 
   handle('audit:list', (limit?: number) => {

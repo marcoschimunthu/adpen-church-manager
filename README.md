@@ -8,10 +8,12 @@ módulos serão acrescentados em iterações seguintes.
 
 | Módulo | Descrição |
 | --- | --- |
-| Autenticação | Login local, palavras-passe com bcrypt, perfis Administrador / Pastor / Secretário / Leitor |
+| Autenticação | Login local, palavras-passe com bcrypt, perfis Administrador / Pastor / Secretário / Tesoureiro / Leitor |
 | Permissões | Permissões por perfil aplicadas no processo principal (não apenas na UI) |
 | Estrutura organizacional | Convenção Nacional → Campo Eclesiástico → Superintendência → Igreja Sede → Filiais → Congregações → Pontos de Pregação, com validação da hierarquia |
 | Membros | Cadastro completo (dados pessoais, documentos, dados espirituais, cargo ministerial), pesquisa, filtros e paginação |
+| Departamentos | 15 departamentos por unidade (Louvor, Jovens, Missões, …) com Director, Vice, Secretário, Tesoureiro e membros |
+| Tesouraria e finanças | Contas bancárias e caixa, entradas (dízimos, ofertas, construção, campanhas, missões…) e saídas, aprovação com segregação de funções, saldos, fluxo de caixa e totais por categoria |
 | Utilizadores | Criação e activação/desactivação de contas |
 | Auditoria | Registo de todas as operações (login, criação, alteração, remoção) |
 | Dashboard | Indicadores, crescimento a 12 meses, membros por tipo de unidade, aniversariantes |
@@ -57,6 +59,6 @@ npm run build:win   # gera dist/*.exe (NSIS, Windows 10/11 x64)
 
 ## Próximas iterações
 
-Departamentos, gestão financeira e tesouraria, escola dominical, eventos, património, recursos
+Escola dominical, eventos, património, recursos
 humanos, biblioteca, comunicação, agenda pastoral, gestão de cultos, sincronização online com
 resolução de conflitos, cifra AES-256, 2FA, exportação PDF/Excel e assistente de IA.
