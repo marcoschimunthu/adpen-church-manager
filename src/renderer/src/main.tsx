@@ -1,0 +1,19 @@
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import { HashRouter } from 'react-router-dom'
+import App from './App'
+import { SessionProvider } from './lib/session'
+import { ThemeProvider } from './lib/theme'
+import './styles.css'
+
+ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
+  <React.StrictMode>
+    <ThemeProvider>
+      <SessionProvider>
+        <HashRouter>
+          <App />
+        </HashRouter>
+      </SessionProvider>
+    </ThemeProvider>
+  </React.StrictMode>
+)
